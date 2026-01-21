@@ -154,4 +154,24 @@ def search(message):
         bot.send_message(message.chat.id, "❌ Bunday kodli kino topilmadi")
 
 print("🔥 PRO KINO BOT ISHGA TUSHDI")
-bot.polling()
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route("/", methods=["GET"])
+def index():
+    return "Bot is running", 200
+
+@app.route(f"/{TOKEN}", methods=["POST"])
+def webhook():
+    bot.process_new_updates([
+        telebot.types.Update.de_json(request.stream.read().decode("utf-8"))
+    ])
+    return "OK", 200
+
+bot.remove_webhook()
+bot.set_webhook(url=f"https://kino-bot-ic2m.onrender.com/{TOKEN}")
+
+app.run(host="0.0.0.0", port=10000)
+
+
